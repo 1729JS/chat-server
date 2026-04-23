@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>채팅</title>
+  <style>
+    body { font-family: sans-serif; }
+    #messages { list-style: none; padding: 0; }
+    li { padding: 5px 0; }
+  </style>
+</head>
+<body>
+
+  <h2>채팅</h2>
+
+  <input id="name" placeholder="닉네임 입력" />
+  <br><br>
+
+  <ul id="messages"></ul>
+
+  <input id="input" placeholder="메시지 입력" />
+  <button onclick="send()">전송</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    function send() {
+      const input = document.getElementById("input");
+      const name = document.getElementById("name");
+
+      if (!name.value || !input.value) return;
+
+      socket.emit("chat message", {
+        name: name.value,
+        msg: input.value
+      });
+
+      input.value = "";
+    }
+
+    socket.on("chat message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = data.name + " : " + data.msg;
+      document.getElementById("messages").appendChild(li);
+    });
+
+    document.getElementById("input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") send();
+    });
+  </script>
+
+</body>
+</html>
